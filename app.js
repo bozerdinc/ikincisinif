@@ -68,9 +68,32 @@ function audios(text){return '<div class="sound-row">'+audio(text)+audio(text,tr
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
 let soundOn=true,toastTimer;
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3500)}
-function speak(text,slow=false){if(!soundOn){toast('Ses kapalı. Üstteki ses düğmesini açabilirsin.');return}if(!('speechSynthesis'in window)){toast('Bu tarayıcı seslendirmeyi desteklemiyor. Chrome veya Edge kullanabilirsin.');return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/____+/g,'').replace(/\.\.\./g,'').trim());const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>x.lang==='en-GB'&&x.localService)||voices.find(x=>x.lang==='en-US'&&x.localService)||voices.find(x=>x.lang.startsWith('en'));u.lang=v?.lang||'en-GB';if(v)u.voice=v;u.rate=slow?.63:.88;u.pitch=1.05;u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast('İngilizce ses bulunamadı. Cihazın İngilizce TTS sesini etkinleştir.')};window.speechSynthesis.speak(u)}
-if('speechSynthesis'in window)window.speechSynthesis.getVoices();
-$('soundToggle').onclick=()=>{soundOn=!soundOn;if(!soundOn&&'speechSynthesis'in window)window.speechSynthesis.cancel();$('soundToggle').textContent=soundOn?'🔊 Ses açık':'🔇 Ses kapalı';$('soundToggle').setAttribute('aria-pressed',String(soundOn))};
+let currentAudio=null;
+let audioRequest=0;
+function stopAudio(){
+  audioRequest++;
+  if(currentAudio){currentAudio.pause();currentAudio=null}
+}
+function audioKey(text){
+  return String(text).normalize('NFKC').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
+}
+function speak(text,slow=false){
+  if(!soundOn){toast('Ses kapalı. Üstteki ses düğmesini açabilirsin.');return}
+  stopAudio();
+  const stem=window.CLASSROOM_AUDIO?.[audioKey(text)];
+  if(!stem){toast('Bu ses dosyası bulunamadı. Paket dosyalarını kontrol edin.');return}
+  const request=audioRequest;
+  const player=new Audio('assets/audio/'+stem+(slow?'-slow':'')+'.mp3');
+  currentAudio=player;
+  player.volume=1;
+  player.preload='auto';
+  let notified=false;
+  const fail=()=>{if(audioRequest===request&&!notified){notified=true;toast('Ses açılamadı. Ses düzeyini ve assets/audio klasörünü kontrol edin.')}};
+  player.addEventListener('error',fail,{once:true});
+  player.addEventListener('ended',()=>{if(currentAudio===player)currentAudio=null},{once:true});
+  player.play().catch(fail);
+}
+$('soundToggle').onclick=()=>{soundOn=!soundOn;if(!soundOn)stopAudio();$('soundToggle').textContent=soundOn?'🔊 Ses açık':'🔇 Ses kapalı';$('soundToggle').setAttribute('aria-pressed',String(soundOn))};
 let learned='words';const sets={words,sentences,numbers,colors};
 function renderLearn(){document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x.dataset.filter===learned));$('learnGrid').innerHTML=sets[learned].map(([en,tr,img])=>'<article class="word-card">'+visual(img,tr)+'<h3 lang="en">'+esc(en)+'</h3><p class="translation">'+esc(tr)+'</p>'+audios(en)+'</article>').join('')}
 let flashDeck=shuffle([...words,...sentences,...numbers,...colors]),fi=0,revealed=false;
@@ -97,6 +120,6 @@ $('extraArea').innerHTML=inner+'</div>';if(game==='order'){$('clearGame').onclic
 function renderRoom(){
 const pool=words.filter(x=>typeof x[2]==='number');
 $('extraArea').innerHTML='<div class="quiz-box room-box"><h2>My classroom</h2><p>En çok 6 nesneyi seçerek kendi sınıfını kur. Nesnelere dokun ve İngilizce cümlelerini dinle.</p><div class="room-grid">'+(room.length?room.map(i=>{const [en,tr,v]=pool[i];return '<div class="room-item"><button class="room-object" data-say="'+esc(en==='scissors'||en==='crayons'||en==='notebooks'?'They are '+en+'.':'It is '+(/^[aeiou]/i.test(en)?'an ':'a ')+en+'.')+'">'+visual(v,tr)+'<strong>'+esc(en)+'</strong></button><button class="room-remove" data-room-remove="'+i+'" aria-label="Nesneyi kaldır">×</button></div>'}).join(''):'<div class="empty-room">🏫<br>Henüz boş sınıf</div>')+'</div><div class="room-pool">'+pool.map(([en,tr,v],i)=>'<button class="room-pick" data-room-add="'+i+'" '+(room.includes(i)||room.length>=6?'disabled':'')+'>'+visual(v,tr)+'<span>'+esc(en)+'</span></button>').join('')+'</div><button class="secondary" id="clearRoom">Sınıfı temizle</button></div>';$('clearRoom').onclick=()=>{room=[];renderRoom()}}
-function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.bottom [data-go]').forEach(x=>x.classList.toggle('current',x.dataset.go===id));if('speechSynthesis'in window)window.speechSynthesis.cancel();if(id==='home')updateHome();if(id==='learn')renderLearn();if(id==='flash')renderFlash();if(id==='quiz')renderQuiz();if(id==='extra')renderGame();window.scrollTo({top:0,behavior:'instant'})}
+function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.bottom [data-go]').forEach(x=>x.classList.toggle('current',x.dataset.go===id));stopAudio();if(id==='home')updateHome();if(id==='learn')renderLearn();if(id==='flash')renderFlash();if(id==='quiz')renderQuiz();if(id==='extra')renderGame();window.scrollTo({top:0,behavior:'instant'})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.go){go(d.go);return}if(d.say!==undefined){speak(d.say,d.slow==='true');return}if(d.filter){learned=d.filter;renderLearn();return}if(d.game){setGame(d.game);return}if(d.option!==undefined){if(answers[qi]!==undefined)return;answers[qi]=+d.option;renderQuiz();return}if(d.word!==undefined){selectedWords.push(+d.word);renderGame();return}if(d.removeWord!==undefined){selectedWords=selectedWords.filter(x=>x!==+d.removeWord);renderGame();return}if(d.roomAdd!==undefined){if(room.length<6&&!room.includes(+d.roomAdd)){room.push(+d.roomAdd);renderRoom()}return}if(d.roomRemove!==undefined){room=room.filter(x=>x!==+d.roomRemove);renderRoom();return}if(d.gameChoice!==undefined&&!gameAnswered){gameChoice=+d.gameChoice;const t=gameSet()[gi];gameCorrect=game==='fill'?gameChoice===t.correct:mathChoices[gameChoice]===t[0]+t[1];gameAnswered=true;renderGame();speak(game==='fill'?t.full:numberNames[t[0]+t[1]-1])}});
 updateHome();
