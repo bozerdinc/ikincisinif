@@ -68,11 +68,91 @@ function audios(text){return '<div class="sound-row">'+audio(text)+audio(text,tr
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
 let soundOn=true,toastTimer;
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3500)}
-function speak(text,slow=false){if(!soundOn){toast('Ses kapalı. Üstteki ses düğmesini açabilirsin.');return}if(!('speechSynthesis'in window)){toast('Bu tarayıcı seslendirmeyi desteklemiyor. Chrome veya Edge kullanabilirsin.');return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/____+/g,'').replace(/\.\.\./g,'').trim());const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>x.lang==='en-GB'&&x.localService)||voices.find(x=>x.lang==='en-US'&&x.localService)||voices.find(x=>x.lang.startsWith('en'));u.lang=v?.lang||'en-GB';if(v)u.voice=v;u.rate=slow?.63:.88;u.pitch=1.05;u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast('İngilizce ses bulunamadı. Cihazın İngilizce TTS sesini etkinleştir.')};window.speechSynthesis.speak(u)}
-if('speechSynthesis'in window)window.speechSynthesis.getVoices();
-$('soundToggle').onclick=()=>{soundOn=!soundOn;if(!soundOn&&'speechSynthesis'in window)window.speechSynthesis.cancel();$('soundToggle').textContent=soundOn?'🔊 Ses açık':'🔇 Ses kapalı';$('soundToggle').setAttribute('aria-pressed',String(soundOn))};
+let voicePrefs={id:'',normal:.90,slow:.70};
+try{
+ const stored=JSON.parse(localStorage.getItem('classroomVoiceUK3')||'{}');
+ voicePrefs.id=typeof stored.id==='string'?stored.id:'';
+ if(Number.isFinite(stored.normal))voicePrefs.normal=Math.max(.60,Math.min(1.10,stored.normal));
+ if(Number.isFinite(stored.slow))voicePrefs.slow=Math.max(.40,Math.min(.90,stored.slow));
+}catch{}
+const synth=window.speechSynthesis;
+let ukVoices=[],activeUtterance=null,voiceTimeout=null,voiceToken=0;
+const voiceID=v=>JSON.stringify([v.voiceURI||'',v.name||'',String(v.lang||'').replace(/_/g,'-').toLowerCase()]);
+const isUK=v=>/^en-gb(?:-|$)/i.test(String(v.lang||'').replace(/_/g,'-'));
+function voiceRank(v){const name=v.name||'';return (/premium|enhanced|natural|neural|high quality/i.test(name)?100:0)+(v.localService?15:0)+(/google|microsoft|kate|daniel|oliver|serena|stephanie|martha/i.test(name)?5:0)}
+function saveVoice(){try{localStorage.setItem('classroomVoiceUK3',JSON.stringify(voicePrefs))}catch{}}
+function currentVoice(){return ukVoices.find(v=>voiceID(v)===voicePrefs.id)||ukVoices[0]}
+function voiceStatus(message,warn=false){$('voiceStatus').textContent=message;$('voiceStatus').classList.toggle('warn',warn)}
+function refreshVoices(){
+ const all=synth?Array.from(synth.getVoices()||[]):[];
+ ukVoices=all.filter(isUK).sort((a,b)=>voiceRank(b)-voiceRank(a)||a.name.localeCompare(b.name));
+ ukVoices=ukVoices.filter((v,i,a)=>a.findIndex(w=>voiceID(w)===voiceID(v))===i);
+ const select=$('voiceSelect');
+ if(!ukVoices.length){
+  select.innerHTML='<option value="">'+(synth?'İngiliz (UK) sesi bulunamadı':'Bu tarayıcı seslendirmeyi desteklemiyor')+'</option>';select.disabled=true;
+  voiceStatus(synth?'Cihaza İngilizce (Birleşik Krallık) sesi ekleyin. Ses listesi biraz gecikmeli yüklenebilir.':'Safari, Chrome veya Edge ile tekrar deneyin.',true);return;
+ }
+ select.disabled=false;
+ select.innerHTML=ukVoices.map(v=>'<option value="'+esc(voiceID(v))+'">'+esc(v.name)+' · '+(v.localService?'Cihaz sesi':'Çevrimiçi / sistem sesi')+'</option>').join('');
+ const selected=currentVoice();
+ select.value=voiceID(selected);
+ const changed=voicePrefs.id&&voicePrefs.id!==select.value;
+ voiceStatus(ukVoices.length+' İngiliz (UK) sesi bulundu. Aktif: '+selected.name+(changed?' (önceki ses şu anda erişilebilir değil)':'')+'.');
+}
+function showVoice(){
+ $('voicePanel').hidden=false;$('openVoice').setAttribute('aria-expanded','true');
+ refreshVoices();$('voicePanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function hideVoice(){ $('voicePanel').hidden=true;$('openVoice').setAttribute('aria-expanded','false')}
+function updateRates(){
+ $('normalRate').value=voicePrefs.normal;$('slowRate').value=voicePrefs.slow;
+ $('normalRateValue').textContent=voicePrefs.normal.toFixed(2)+'×';$('slowRateValue').textContent=voicePrefs.slow.toFixed(2)+'×';
+}
+function stopVoice(){
+ voiceToken++;clearTimeout(voiceTimeout);
+ if(synth&&(synth.speaking||synth.pending||synth.paused||activeUtterance))synth.cancel();
+ activeUtterance=null;
+}
+function speak(text,slow=false){
+ if(!soundOn){toast('Ses kapalı. Üstteki ses düğmesini açabilirsin.');return}
+ if(!synth||!window.SpeechSynthesisUtterance){toast('Bu tarayıcı seslendirmeyi desteklemiyor.');showVoice();return}
+ // Some clients populate the voice list after the page has loaded.
+ refreshVoices();
+ const v=currentVoice();
+ if(!v){toast('İngiliz (UK) sesi bulunamadı. Ses ayarlarından kontrol edin.');showVoice();return}
+ stopVoice();
+ const token=voiceToken;
+ const spoken=String(text).replace(/____+/g,' ').replace(/\.\.\./g,' ').replace(/\s+/g,' ').trim();
+ const u=new SpeechSynthesisUtterance(spoken);
+ activeUtterance=u;u.lang='en-GB';u.voice=v;u.rate=slow?voicePrefs.slow:voicePrefs.normal;u.pitch=1;u.volume=1;
+ u.onstart=()=>{if(token===voiceToken){clearTimeout(voiceTimeout);voiceStatus('Okunuyor: '+v.name+' · '+u.rate.toFixed(2)+'×')}};
+ u.onend=()=>{if(token===voiceToken){clearTimeout(voiceTimeout);activeUtterance=null;voiceStatus('Aktif ses: '+v.name)}};
+ u.onerror=e=>{if(token===voiceToken){clearTimeout(voiceTimeout);activeUtterance=null;if(!['interrupted','canceled'].includes(e.error)){voiceStatus('Ses başlatılamadı: '+e.error+'. Başka bir UK sesi deneyin.',true);toast('Bu ses çalışmadı. Ses ayarlarından başka bir UK sesi seçin.')}}};
+ try{
+  synth.speak(u);
+  if(synth.paused)synth.resume();
+  voiceTimeout=setTimeout(()=>{if(token===voiceToken&&activeUtterance===u&&!synth.speaking){voiceStatus('Ses başlatılamadı. Sesleri yenileyin veya farklı bir İngiliz sesi deneyin.',true);toast('Ses başlamadı. Ses ayarlarını kontrol edin.')}},5000);
+ }catch{voiceStatus('Ses motoru yanıt vermedi. Başka bir İngiliz sesi deneyin.',true);toast('Ses motoru yanıt vermedi.')}
+}
+$('openVoice').onclick=()=>{$('voicePanel').hidden?showVoice():hideVoice()};
+$('closeVoice').onclick=hideVoice;
+$('refreshVoices').onclick=()=>{refreshVoices();if(synth)setTimeout(refreshVoices,600)};
+$('stopVoice').onclick=()=>{stopVoice();if(currentVoice())voiceStatus('Aktif ses: '+currentVoice().name)};
+$('resetVoice').onclick=()=>{stopVoice();voicePrefs={id:'',normal:.90,slow:.70};saveVoice();updateRates();refreshVoices()};
+$('voiceSelect').onchange=e=>{stopVoice();voicePrefs.id=e.target.value;saveVoice();refreshVoices()};
+$('normalRate').oninput=e=>{voicePrefs.normal=Number(e.target.value);updateRates();saveVoice()};
+$('slowRate').oninput=e=>{voicePrefs.slow=Number(e.target.value);updateRates();saveVoice()};
+const plat=(navigator.userAgent||'').toLowerCase(),apple=/ipad|iphone|ipod/.test(plat)||(/macintosh/.test(plat)&&navigator.maxTouchPoints>1);
+$('deviceHelp').textContent=apple?'iPad/iPhone: Ayarlar → Erişilebilirlik → Okuma ve Konuşma (veya Seslendirilen İçerik) → Sesler → İngilizce → Birleşik Krallık. Yüksek kaliteli bir İngiliz sesi indirin. Tarayıcının bütün indirilen sesleri listelemesi garanti değildir.':/android/.test(plat)?'Android/Samsung: Ayarlar içinde “Metin okuma” veya “Text-to-speech” arayın. Tercih edilen motor olarak Google veya Samsung ses motorunu seçip dilini English (United Kingdom) yapın ve varsa ses verisini yükleyin.':/windows/.test(plat)?'Windows 11: Ayarlar → Zaman ve dil → Konuşma → Sesleri yönet → Ses ekle → English (United Kingdom). Chrome veya Edge’i kapatıp yeniden açın.':'Cihazınızda metin okuma/konuşma ayarlarından English (United Kingdom) sesini yükleyin.';
+updateRates();refreshVoices();
+if(synth){
+ if(typeof synth.addEventListener==='function')synth.addEventListener('voiceschanged',refreshVoices);
+ else synth.onvoiceschanged=refreshVoices;
+ [300,1000,2500].forEach(delay=>setTimeout(refreshVoices,delay));
+}
+$('soundToggle').onclick=()=>{soundOn=!soundOn;if(!soundOn)stopVoice();$('soundToggle').textContent=soundOn?'🔊 Ses açık':'🔇 Ses kapalı';$('soundToggle').setAttribute('aria-pressed',String(soundOn))};
 let learned='words';const sets={words,sentences,numbers,colors};
-function renderLearn(){document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x.dataset.filter===learned));$('learnGrid').innerHTML=sets[learned].map(([en,tr,img])=>'<article class="word-card">'+visual(img,tr)+'<h3 lang="en">'+esc(en)+'</h3><p class="translation">'+esc(tr)+'</p>'+audios(en)+'</article>').join('')}
+function renderLearn(){document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x.dataset.filter===learned));$('learnGrid').innerHTML=sets[learned].map(([en,tr,img])=>'<article class="word-card">'+visual(img,tr)+'<h3 lang="en">'+esc(en)+'</h3><p class="translation">'+esc(tr)+'</p>'+audios(en)+(en==='clock'?'<button class="context-audio" data-say="It is a clock.">🔊 Cümlede dinle</button>':'')+'</article>').join('')}
 let flashDeck=shuffle([...words,...sentences,...numbers,...colors]),fi=0,revealed=false;
 function renderFlash(){const [en,tr,img]=flashDeck[fi];$('flashCount').textContent=(fi+1)+' / '+flashDeck.length;$('flashProgress').firstElementChild.style.width=(fi+1)/flashDeck.length*100+'%';$('flashPrev').disabled=fi===0;$('flashNext').textContent=fi===flashDeck.length-1?'Başa dön ↻':'Sonraki →';$('flashContent').innerHTML=visual(img,tr)+'<h2>'+esc(tr)+'</h2>'+(revealed?'<h2 lang="en" style="color:var(--purple)">'+esc(en)+'</h2>'+audios(en):'<button class="primary reveal" id="reveal">Cevabı göster 👀</button>');if(!revealed)$('reveal').onclick=()=>{revealed=true;renderFlash();speak(en)}}
 $('flashPrev').onclick=()=>{if(fi>0){fi--;revealed=false;renderFlash()}};$('flashNext').onclick=()=>{fi=(fi+1)%flashDeck.length;revealed=false;renderFlash()};$('shuffle').onclick=()=>{flashDeck=shuffle(flashDeck);fi=0;revealed=false;renderFlash()};
@@ -97,6 +177,6 @@ $('extraArea').innerHTML=inner+'</div>';if(game==='order'){$('clearGame').onclic
 function renderRoom(){
 const pool=words.filter(x=>typeof x[2]==='number');
 $('extraArea').innerHTML='<div class="quiz-box room-box"><h2>My classroom</h2><p>En çok 6 nesneyi seçerek kendi sınıfını kur. Nesnelere dokun ve İngilizce cümlelerini dinle.</p><div class="room-grid">'+(room.length?room.map(i=>{const [en,tr,v]=pool[i];return '<div class="room-item"><button class="room-object" data-say="'+esc(en==='scissors'||en==='crayons'||en==='notebooks'?'They are '+en+'.':'It is '+(/^[aeiou]/i.test(en)?'an ':'a ')+en+'.')+'">'+visual(v,tr)+'<strong>'+esc(en)+'</strong></button><button class="room-remove" data-room-remove="'+i+'" aria-label="Nesneyi kaldır">×</button></div>'}).join(''):'<div class="empty-room">🏫<br>Henüz boş sınıf</div>')+'</div><div class="room-pool">'+pool.map(([en,tr,v],i)=>'<button class="room-pick" data-room-add="'+i+'" '+(room.includes(i)||room.length>=6?'disabled':'')+'>'+visual(v,tr)+'<span>'+esc(en)+'</span></button>').join('')+'</div><button class="secondary" id="clearRoom">Sınıfı temizle</button></div>';$('clearRoom').onclick=()=>{room=[];renderRoom()}}
-function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.bottom [data-go]').forEach(x=>x.classList.toggle('current',x.dataset.go===id));if('speechSynthesis'in window)window.speechSynthesis.cancel();if(id==='home')updateHome();if(id==='learn')renderLearn();if(id==='flash')renderFlash();if(id==='quiz')renderQuiz();if(id==='extra')renderGame();window.scrollTo({top:0,behavior:'instant'})}
+function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.bottom [data-go]').forEach(x=>x.classList.toggle('current',x.dataset.go===id));stopVoice();hideVoice();if(id==='home')updateHome();if(id==='learn')renderLearn();if(id==='flash')renderFlash();if(id==='quiz')renderQuiz();if(id==='extra')renderGame();window.scrollTo({top:0,behavior:'instant'})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.go){go(d.go);return}if(d.say!==undefined){speak(d.say,d.slow==='true');return}if(d.filter){learned=d.filter;renderLearn();return}if(d.game){setGame(d.game);return}if(d.option!==undefined){if(answers[qi]!==undefined)return;answers[qi]=+d.option;renderQuiz();return}if(d.word!==undefined){selectedWords.push(+d.word);renderGame();return}if(d.removeWord!==undefined){selectedWords=selectedWords.filter(x=>x!==+d.removeWord);renderGame();return}if(d.roomAdd!==undefined){if(room.length<6&&!room.includes(+d.roomAdd)){room.push(+d.roomAdd);renderRoom()}return}if(d.roomRemove!==undefined){room=room.filter(x=>x!==+d.roomRemove);renderRoom();return}if(d.gameChoice!==undefined&&!gameAnswered){gameChoice=+d.gameChoice;const t=gameSet()[gi];gameCorrect=game==='fill'?gameChoice===t.correct:mathChoices[gameChoice]===t[0]+t[1];gameAnswered=true;renderGame();speak(game==='fill'?t.full:numberNames[t[0]+t[1]-1])}});
 updateHome();

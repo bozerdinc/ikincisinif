@@ -20,8 +20,22 @@ ZIP arşivini bir klasöre çıkarın. `index.html` dosyasını Chrome veya Edge
 - 5 cümle sıralama, 3 boşluk doldurma, 8 toplama–İngilizce sayı eşleştirme, sınıf oluşturma.
 - En yüksek test puanı sadece kullanılan tarayıcıda saklanır, sunucuya veri gönderilmez.
 
-## Ses
-Seslendirme tarayıcı/işletim sisteminin Web Speech API özelliğini kullanır. İngilizce seslerden mümkünse yerel en-GB (British English) tercih edilir; yoksa en-US veya başka İngilizce ses kullanılır. Cihazdaki seslere göre kalitesi değişir. Ses çalışmıyorsa Chrome/Edge ile deneyin ve cihazda İngilizce metin okuma sesi yüklü olduğundan emin olun. Bazı sesler internet gerektirebilir. Bu sürüm mikrofondan telaffuz puanlamaz.
+## Ses — V3 British English
+Bu sürüm MP3 yerine cihazın Web Speech API seslerini kullanır. **Yalnızca English (United Kingdom / en-GB) sesleri** görüntülenir ve kullanılır. Amerikan İngilizcesine otomatik geçilmez.
+
+1. Üstteki Ses ayarları düğmesine dokunun.
+2. Cihazın tarayıcıya sunduğu İngiliz (UK) sesleri arasından bir ses seçin.
+3. Normal ve yavaş hızları ayrı ayrı ayarlayın. Tercihler tarayıcıda saklanır.
+4. Clock, It is a clock ve class/close/clock testleriyle sesi karşılaştırın. Cambridge sözlükteki UK telaffuzu bağlantısından referans alabilirsiniz.
+5. Ses yoksa Sesleri yenile düğmesini kullanın. Cihazın metin okuma ayarlarından İngiliz (UK) sesi yükleyin, tarayıcıyı yeniden açın.
+
+- Android / Samsung: Ayarlar'da “Metin okuma” arayın. Google veya Samsung motorunda English (United Kingdom) ses verisini seçin.
+- iOS / iPadOS: Ayarlar → Erişilebilirlik → Okuma ve Konuşma / Seslendirilen İçerik → Sesler → İngilizce → Birleşik Krallık.
+- Windows: Ayarlar → Zaman ve dil → Konuşma → Sesleri yönet → Ses ekle → English (United Kingdom).
+
+Mevcut ve indirilen seslerin tarayıcıya açılması cihaz, işletim sistemi ve tarayıcıya bağlıdır. Uygulama tarayıcının sunmadığı bir sesi zorla oluşturamaz. Bazı sesler internet gerektirebilir. Bu sürüm mikrofonla telaffuz puanlamaz.
+
+V2'den geçiş: Yeni index.html, app.js ve style.css ile mevcut dosyaları değiştirin. assets/classroom-atlas.png görselini koruyun. Eski audio-map.js ve assets/audio klasörü artık kullanılmaz, isterseniz silebilirsiniz.
 
 ## Görseller ve kaynak içerik
 Kullanıcının sunduğu Classroom Life çalışma sayfalarındaki konular ve ders kitabı sayfalarındaki etkinlikler dijital çalışma biçimine uyarlanmıştır. Sınıf nesneleri ve eylemleri özgün renkli eğitim çizimleri olarak yeniden oluşturulmuştur; taranmış sayfalar, isimler ve öğrenci numarası pakete dahil değildir. Sayma sorularında çizimler gruplar halinde gösterilir. Bazı seçenekler resimlerin anlaşılabilirliği ve doğal İngilizce kullanımı için uyarlanmıştır.
