@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6252d9">
+<title>İngilizce Sınıfım • Classroom Life</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-icon">🎒</span><div><strong>English Classroom</strong><small>2. sınıf · Classroom Life</small></div></div>
+  <button class="sound-toggle" id="soundToggle" aria-pressed="true">🔊 Ses açık</button>
+</header>
+<main>
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="hero-copy"><span class="eyebrow">HELLO, LITTLE LEARNER!</span><h1>Let's learn<br>English!</h1><p>Resimlere bak, dinle, tekrar et ve eğlenceli sorularla öğrendiklerini pekiştir.</p><button class="primary" data-go="learn">Öğrenmeye başla <span>→</span></button></div>
+    <div class="hero-art" aria-hidden="true"><div class="hero-picture atlas" style="--x:50%;--y:100%"></div><span class="bubble b1">Hello!</span><span class="bubble b2">Good job! ⭐</span></div>
+  </div>
+  <div class="section-heading"><h2>Bugün ne yapalım?</h2><span>Choose an activity</span></div>
+  <div class="activity-grid">
+    <button class="activity learn-card" data-go="learn"><span class="activity-icon">📚</span><strong>Öğren ve dinle</strong><span>Kelimeler ve sınıf cümleleri</span><span class="activity-link">Başla →</span></button>
+    <button class="activity flash-card" data-go="flash"><span class="activity-icon">🃏</span><strong>Tekrar kartları</strong><span>Resme bak, İngilizcesini hatırla</span><span class="activity-link">Pratik yap →</span></button>
+    <button class="activity quiz-card" data-go="quiz"><span class="activity-icon">🏆</span><strong>20 soruluk test</strong><span>Resimli ve sesli mini sınav</span><span class="activity-link">Kendini dene →</span></button>
+  </div>
+  <button class="activity extra-card" data-go="extra"><span class="activity-icon">🧩</span><strong>Kelime oyunları</strong><span>Cümle kur, boşluk doldur ve sayı kilitlerini aç</span><span class="activity-link">Oyna →</span></button><div class="progress-card"><span class="activity-icon">⭐</span><div><strong>Benim ilerlemem</strong><p id="homeProgress">Henüz test çözmedin. Haydi başlayalım!</p></div></div>
+</section>
+<section id="learn" class="screen">
+  <div class="page-heading"><div><span class="eyebrow">LISTEN & REPEAT</span><h1>Öğren ve dinle</h1><p>Hoparlöre dokun, ardından sen de yüksek sesle tekrar et.</p></div><button class="secondary" data-go="home">⌂ Ana sayfa</button></div>
+  <div class="tabs" role="group" aria-label="Konu seç"><button class="tab selected" data-filter="words">📚 Kelimeler</button><button class="tab" data-filter="sentences">💬 Cümleler</button><button class="tab" data-filter="numbers">🔢 Sayılar</button><button class="tab" data-filter="colors">🎨 Renkler</button></div>
+  <p class="tip">🐢 Yavaş ses seçeneğiyle kelimeleri daha kolay takip edebilirsin.</p>
+  <div id="learnGrid" class="learning-grid"></div>
+</section>
+<section id="flash" class="screen">
+  <div class="page-heading"><div><span class="eyebrow">REMEMBER & SAY</span><h1>Tekrar kartları</h1><p>Resme ve Türkçesine bak. İngilizcesini söyle, sonra kartı aç.</p></div><button class="secondary" data-go="home">⌂ Ana sayfa</button></div>
+  <div class="flash-controls"><button id="shuffle" class="secondary">🔀 Karıştır</button><span id="flashCount"></span></div>
+  <div id="flashProgress" class="meter"><div></div></div>
+  <div id="flashContent" class="big-card"></div>
+  <div class="flash-nav"><button class="secondary" id="flashPrev">← Önceki</button><button class="primary" id="flashNext">Sonraki →</button></div>
+</section>
+<section id="quiz" class="screen">
+  <div class="page-heading"><div><span class="eyebrow">PICTURE TEST</span><h1>Mini test</h1><p>Dinle, resme bak ve doğru cevabı seç.</p></div><button class="secondary" data-go="home">⌂ Ana sayfa</button></div>
+  <div id="quizArea"></div>
+</section>
+<section id="extra" class="screen"><div class="page-heading"><div><span class="eyebrow">LET’S PLAY</span><h1>Kelime oyunları</h1><p>Kelimeleri sırala, eksik kelimeyi bul ve sayı kilitlerini aç.</p></div><button class="secondary" data-go="home">⌂ Ana sayfa</button></div><div class="tabs wrap-tabs"><button class="tab selected" data-game="order">Cümle kur</button><button class="tab" data-game="fill">Eksik kelime</button><button class="tab" data-game="math">Sayı kilitleri</button><button class="tab" data-game="room">Sınıfımı kur</button></div><div id="extraArea"></div></section></main>
+<nav class="bottom" aria-label="Ana menü"><button data-go="home" class="current"><span>🏠</span>Ana sayfa</button><button data-go="learn"><span>📚</span>Öğren</button><button data-go="flash"><span>🃏</span>Tekrar</button><button data-go="quiz"><span>🏆</span>Test</button><button data-go="extra"><span>🧩</span>Oyunlar</button></nav>
+<footer>Made for little learners · English Classroom</footer>
+<div role="status" aria-live="polite" class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
