@@ -39,3 +39,20 @@ V2'den geçiş: Yeni index.html, app.js ve style.css ile mevcut dosyaları deği
 
 ## Görseller ve kaynak içerik
 Kullanıcının sunduğu Classroom Life çalışma sayfalarındaki konular ve ders kitabı sayfalarındaki etkinlikler dijital çalışma biçimine uyarlanmıştır. Sınıf nesneleri ve eylemleri özgün renkli eğitim çizimleri olarak yeniden oluşturulmuştur; taranmış sayfalar, isimler ve öğrenci numarası pakete dahil değildir. Sayma sorularında çizimler gruplar halinde gösterilir. Bazı seçenekler resimlerin anlaşılabilirliği ve doğal İngilizce kullanımı için uyarlanmıştır.
+
+## V4 — Unit 3: Personal Life (yeni)
+Classroom Life bölümü ve UK ses ayarları korunmuştur. Ana sayfadaki **Personal Life** kartından ikinci çalışma alanını açabilirsiniz.
+
+- **Öğren:** 117 sesli öğrenme kartı (vücut ve yüz, kıyafetler, hava durumu, haftanın günleri, görünüş, E–J harfleri ve örnekleri, yaş/doğum günü, renkler, cümleler ve öğretmen komutları).
+- **Dinle & seç:** Her kategori için rastgele görsel eşleştirme; yazıyı isterse sonradan gösterme.
+- **Hareketler:** 12 sesli komutla doğru hareketi bulma.
+- **Yaz & boya:** Vücut/kıyafet görselini dokunmatik/ fareyle boyama, kesikli harflerin üzerinden geçme ve kelimeyi yazıp kontrol etme. Gün adları da yazılabilir.
+- **Cümleler:** 22 görsel/gramer sorusu ve 8 cümle sıralama etkinliği; I've got, he/she has got, Yes/No, weather/day/age.
+- **Hikâye:** 4 kısa özgün sesli diyalog, her diyalog sonrası anlama sorusu.
+- **Kuklam:** Yaş, saç, göz, kıyafet, aksesuar seçerek İngilizce tanıtımını oluşturma.
+- **Test:** 25 rastgele karışık soru, 100 üzerinden puan; en iyi puan cihazda tutulur.
+
+Yeni çizimler: assets/body-atlas.png ve assets/personal-atlas.png. Bunlar gönderilen sayfalardaki konular için oluşturulmuş özgün çizimlerdir. PDF'deki QR kodlu video ve dinleme kayıtları dahil edilmemiştir; bunlar bağımsız etkileşimli sesli etkinliklere uyarlanmıştır. Öğrenci fotoğrafları, taramalar ve kişisel bilgiler paket içinde yer almaz.
+
+### GitHub V3 → V4 güncelleme
+ZIP içindeki **index.html, style.css, app.js, personal.js, assets/** ve README.md dosyalarını mevcut repository'nin kök dizinine yükleyin. Yeni iki görseli assets altında tutun. Sesler V3'teki gibi yalnızca en-GB cihaz seslerinden seçilir. Eski MP3 dosyaları gerekmez.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6252d9">
 <title>İngilizce Sınıfım • Classroom Life</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -34,7 +34,9 @@
     <div class="hero-copy"><span class="eyebrow">HELLO, LITTLE LEARNER!</span><h1>Let's learn<br>English!</h1><p>Resimlere bak, dinle, tekrar et ve eğlenceli sorularla öğrendiklerini pekiştir.</p><button class="primary" data-go="learn">Öğrenmeye başla <span>→</span></button></div>
     <div class="hero-art" aria-hidden="true"><div class="hero-picture atlas" style="--x:50%;--y:100%"></div><span class="bubble b1">Hello!</span><span class="bubble b2">Good job! ⭐</span></div>
   </div>
-  <div class="section-heading"><h2>Bugün ne yapalım?</h2><span>Choose an activity</span></div>
+  <div class="section-heading"><h2>Üniteler</h2><span>Choose a unit</span></div>
+<div class="unit-picker"><div class="unit-current"><span>🎒</span><div><strong>Classroom Life</strong><small>Sınıf yaşamı · aşağıdaki etkinlikler</small></div></div><button class="unit-new" data-go="personal"><span class="unit-thumb personal-pic" style="--px:50%;--py:25%"></span><div><strong>Personal Life</strong><small>Vücudum, giysiler, hava, günler ve daha fazlası</small></div><span class="unit-arrow">→</span></button></div>
+<div class="section-heading"><h2>Classroom Life</h2><span>Choose an activity</span></div>
   <div class="activity-grid">
     <button class="activity learn-card" data-go="learn"><span class="activity-icon">📚</span><strong>Öğren ve dinle</strong><span>Kelimeler ve sınıf cümleleri</span><span class="activity-link">Başla →</span></button>
     <button class="activity flash-card" data-go="flash"><span class="activity-icon">🃏</span><strong>Tekrar kartları</strong><span>Resme bak, İngilizcesini hatırla</span><span class="activity-link">Pratik yap →</span></button>
@@ -59,10 +61,17 @@
   <div class="page-heading"><div><span class="eyebrow">PICTURE TEST</span><h1>Mini test</h1><p>Dinle, resme bak ve doğru cevabı seç.</p></div><button class="secondary" data-go="home">⌂ Ana sayfa</button></div>
   <div id="quizArea"></div>
 </section>
-<section id="extra" class="screen"><div class="page-heading"><div><span class="eyebrow">LET’S PLAY</span><h1>Kelime oyunları</h1><p>Kelimeleri sırala, eksik kelimeyi bul ve sayı kilitlerini aç.</p></div><button class="secondary" data-go="home">⌂ Ana sayfa</button></div><div class="tabs wrap-tabs"><button class="tab selected" data-game="order">Cümle kur</button><button class="tab" data-game="fill">Eksik kelime</button><button class="tab" data-game="math">Sayı kilitleri</button><button class="tab" data-game="room">Sınıfımı kur</button></div><div id="extraArea"></div></section></main>
-<nav class="bottom" aria-label="Ana menü"><button data-go="home" class="current"><span>🏠</span>Ana sayfa</button><button data-go="learn"><span>📚</span>Öğren</button><button data-go="flash"><span>🃏</span>Tekrar</button><button data-go="quiz"><span>🏆</span>Test</button><button data-go="extra"><span>🧩</span>Oyunlar</button></nav>
+<section id="extra" class="screen"><div class="page-heading"><div><span class="eyebrow">LET’S PLAY</span><h1>Kelime oyunları</h1><p>Kelimeleri sırala, eksik kelimeyi bul ve sayı kilitlerini aç.</p></div><button class="secondary" data-go="home">⌂ Ana sayfa</button></div><div class="tabs wrap-tabs"><button class="tab selected" data-game="order">Cümle kur</button><button class="tab" data-game="fill">Eksik kelime</button><button class="tab" data-game="math">Sayı kilitleri</button><button class="tab" data-game="room">Sınıfımı kur</button></div><div id="extraArea"></div></section>
+<section id="personal" class="screen">
+ <div class="page-heading personal-heading"><div><span class="eyebrow">UNIT 3 · PERSONAL LIFE</span><h1>My personal life</h1><p>Vücudumu, kıyafetleri, hava durumunu ve günleri öğreniyorum.</p></div><button class="secondary" data-go="home">⌂ Üniteler</button></div>
+ <div id="personalMenu" class="personal-nav" role="group" aria-label="Personal Life çalışma alanları">
+ <button data-p-mode="learn" class="p-active">📚 Öğren</button><button data-p-mode="listen">👂 Dinle & seç</button><button data-p-mode="actions">🙋 Hareketler</button><button data-p-mode="write">✏️ Yaz & boya</button><button data-p-mode="grammar">💬 Cümleler</button><button data-p-mode="story">📖 Hikâye</button><button data-p-mode="puppet">🎨 Kuklam</button><button data-p-mode="test">🏆 Test</button></div>
+ <div id="personalArea"></div>
+</section></main>
+<nav class="bottom" aria-label="Ana menü"><button data-go="home" class="current"><span>🏠</span>Ana sayfa</button><button data-go="learn"><span>📚</span>Öğren</button><button data-go="flash"><span>🃏</span>Tekrar</button><button data-go="quiz"><span>🏆</span>Test</button><button data-go="extra"><span>🧩</span>Oyunlar</button><button data-go="personal"><span>🧍</span>Personal</button></nav>
 <footer>Made for little learners · English Classroom</footer>
 <div role="status" aria-live="polite" class="toast" id="toast"></div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
+<script src="personal.js?v=4"></script>
 </body>
 </html>
